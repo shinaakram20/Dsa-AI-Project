@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "start:cluster": "PORT=3001 node src/index.js & PORT=3002 node src/index.js & PORT=3003 node src/index.js & wait",
+    "lb": "node src/loadBalancer.js",
+    "lb:least": "LB_STRATEGY=least-connections node src/loadBalancer.js"
   },
   "keywords": [],
   "author": "",
