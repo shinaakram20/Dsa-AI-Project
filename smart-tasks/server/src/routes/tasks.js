@@ -1,9 +1,9 @@
 import { Router } from "express";
 import Task from '../models/Task.js';
 
-const router = Router();
+const tasksRouter = Router();
 
-router.get('/', async (req, res) => {
+tasksRouter.get('/', async (req, res) => {
     const filter = {};
     if(req.query.status){
         filter.status = req.query.status;
@@ -12,7 +12,7 @@ router.get('/', async (req, res) => {
     res.json(tasks);
 })
 
-router.get('/:id', async (req, res) => {
+tasksRouter.get('/:id', async (req, res) => {
     const task = await Task.findById(req.params.id);
     if(!task) {
         return res.status(404).json({ error: "Task not found"})
@@ -20,13 +20,13 @@ router.get('/:id', async (req, res) => {
     res.json(task)
 })
 
-router.post('/', async (req, res) => {
+tasksRouter.post('/', async (req, res) => {
     const { title, description, status, dueDate } = req.body ?? {};
     const task = await Task.create({ title, description, status, dueDate });
     res.status(201).json(task)
 })
 
-router.patch('/:id', async (req, res) => {
+tasksRouter.patch('/:id', async (req, res) => {
     const body = req.body ?? {};
     const allowed = ['title', 'description', 'status', 'dueDate'];
     const updates = {};
@@ -46,7 +46,7 @@ router.patch('/:id', async (req, res) => {
     res.json(task);
 })
 
-router.delete('/;id', async (req, res) => {
+tasksRouter.delete('/;id', async (req, res) => {
     const task = await Task.findByIdAndDelete(req.params.id);
     if (!task) {
     return res.status(404).json({ error: 'Task not found' });
@@ -54,4 +54,4 @@ router.delete('/;id', async (req, res) => {
     res.status(204).send();
 })
 
-export default router;
+export default tasksRouter;
