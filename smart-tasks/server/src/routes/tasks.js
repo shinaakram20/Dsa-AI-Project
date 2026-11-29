@@ -1,7 +1,94 @@
 import { Router } from "express";
 import Task from '../models/Task.js';
 
+/**
+ * @openapi
+ * components:
+ *   schemas:
+ *     Task:
+ *       type: object
+ *       properties:
+ *         _id:
+ *           type: string
+ *           example: 665f1c2e8b3a4d0012345678
+ *         title:
+ *           type: string
+ *           example: Learn Express
+ *         description:
+ *           type: string
+ *           example: Build the CRUD routes
+ *         status:
+ *           type: string
+ *           enum: [todo, in-progress, done]
+ *         dueDate:
+ *           type: string
+ *           format: date-time
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         updatedAt:
+ *           type: string
+ *           format: date-time
+ *     TaskInput:
+ *       type: object
+ *       required: [title]
+ *       properties:
+ *         title:
+ *           type: string
+ *           example: Learn Express
+ *         description:
+ *           type: string
+ *         status:
+ *           type: string
+ *           enum: [todo, in-progress, done]
+ *         dueDate:
+ *           type: string
+ *           format: date-time
+ *     TaskUpdate:
+ *       type: object
+ *       properties:
+ *         title:
+ *           type: string
+ *         description:
+ *           type: string
+ *         status:
+ *           type: string
+ *           enum: [todo, in-progress, done]
+ *         dueDate:
+ *           type: string
+ *           format: date-time
+ *     Error:
+ *       type: object
+ *       properties:
+ *         error:
+ *           type: string
+ */
+
 const router = Router();
+
+/**
+ * @openapi
+ * /api/tasks:
+ *   get:
+ *     summary: List all tasks
+ *     tags: [Tasks]
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [todo, in-progress, done]
+ *         description: Only return tasks with this status
+ *     responses:
+ *       200:
+ *         description: A list of tasks
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Task'
+ */
 
 router.get('/', async (req, res) => {
     const filter = {};
@@ -12,6 +99,30 @@ router.get('/', async (req, res) => {
     res.json(tasks);
 })
 
+/**
+ * @openapi
+ * /api/tasks:
+ *   get:
+ *     summary: List all tasks
+ *     tags: [Tasks]
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [todo, in-progress, done]
+ *         description: Only return tasks with this status
+ *     responses:
+ *       200:
+ *         description: A list of tasks
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Task'
+ */
+
 router.get('/:id', async (req, res) => {
     const task = await Task.findById(req.params.id);
     if(!task) {
@@ -20,11 +131,69 @@ router.get('/:id', async (req, res) => {
     res.json(task)
 })
 
+/**
+ * @openapi
+ * /api/tasks:
+ *   post:
+ *     summary: Create a task
+ *     tags: [Tasks]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/TaskInput'
+ *     responses:
+ *       201:
+ *         description: The created task
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Task'
+ *       400:
+ *         description: Invalid input
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+
 router.post('/', async (req, res) => {
     const { title, description, status, dueDate } = req.body ?? {};
     const task = await Task.create({ title, description, status, dueDate });
     res.status(201).json(task)
 })
+
+/**
+ * @openapi
+ * /api/tasks/{id}:
+ *   patch:
+ *     summary: Update part of a task
+ *     tags: [Tasks]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/TaskUpdate'
+ *     responses:
+ *       200:
+ *         description: The updated task
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Task'
+ *       400:
+ *         description: Invalid id or input
+ *       404:
+ *         description: Task not found
+ */
 
 router.patch('/:id', async (req, res) => {
     const body = req.body ?? {};
@@ -45,6 +214,27 @@ router.patch('/:id', async (req, res) => {
     }
     res.json(task);
 })
+
+/**
+ * @openapi
+ * /api/tasks/{id}:
+ *   delete:
+ *     summary: Delete a task
+ *     tags: [Tasks]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       204:
+ *         description: Task deleted
+ *       400:
+ *         description: Invalid id
+ *       404:
+ *         description: Task not found
+ */
 
 router.delete('/;id', async (req, res) => {
     const task = await Task.findByIdAndDelete(req.params.id);
