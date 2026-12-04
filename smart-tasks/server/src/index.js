@@ -1,16 +1,17 @@
-import 'dotenv/config';
+import './config.js';
 import express from 'express';
 import mongoose from 'mongoose';
-import router from './routes/tasks.js'
+import router from './routes/v1/tasks.js'
 import { connectDb } from './db.js';
 import { setupSwagger } from './swagger.js';
+import { config } from 'zod';
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(config.PORT) || 3000;
 
 app.use(express.json());
 
-app.use('/api/tasks', router)
+app.use('/api/v1/tasks', router)
 setupSwagger(app);
 
 app.use((req, res) => {

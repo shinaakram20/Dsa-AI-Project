@@ -98,6 +98,15 @@ router.get('/', async (req, res) => {
     const tasks = await Task.find(filter).sort({createdAt: -1});
     res.json(tasks);
 })
+router.get('/stats', async (req, res) => {
+    const date = new Date();
+    const [total, done, overdue] = await Promise.all([
+        Task.countDocuments({}),
+        Task.countDocuments({status: 'done'}),
+        Task.countDocuments({ status: { $ne: 'done' }, dueDate: { $lt: now } }),
+    ])
+    res.json([total, done, overdue]);
+})
 
 /**
  * @openapi
