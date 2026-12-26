@@ -1,16 +1,18 @@
-import 'dotenv/config';
+import './config.js';
 import express from 'express';
 import mongoose from 'mongoose';
-import tasksRouter from './routes/tasks.js'
+import router from './routes/v1/tasks.js'
 import { connectDb } from './db.js';
+import { setupSwagger } from './swagger.js';
+import { config } from 'zod';
 
 const app = express();
-// `||` (logical OR), not `|` (bitwise OR): `"4000" | 3000` === 4024
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(config.PORT) || 3000;
 
 app.use(express.json());
 
-app.use('/api/tasks', tasksRouter)
+app.use('/api/v1/tasks', router)
+setupSwagger(app);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
@@ -32,6 +34,5 @@ app.use((err, req, res, next) => {
 
 await connectDb();
 const server = app.listen(PORT, () => {
-    console.log(`Server ${INSTANCE_ID} is running on port ${PORT}`)
+    console.log(`Server is running on port ${PORT}`)
 })
-
