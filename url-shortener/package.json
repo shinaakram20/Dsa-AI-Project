@@ -1,0 +1,14 @@
+{
+  "name": "url-shortener",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "cleanup": "node src/cleanup.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1"
+  }
+}
